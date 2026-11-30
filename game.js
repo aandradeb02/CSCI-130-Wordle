@@ -1,0 +1,181 @@
+// Game logic by Kevin Tigson.
+// Moved out of play.html into its own file, plus: physical keyboard support
+// and a lose message.
+ 
+//Declarations:
+let keys = document.querySelectorAll(".key");
+let backspace = document.querySelector(".backspace");
+let enter = document.querySelector(".enter");
+let message = document.querySelector("#message");
+ 
+let targetWord = "WATER";   // TODO: pick randomly from GET /api/words
+let letterCount = {};
+let attemptNumber = 1;
+ 
+let currentWord = [];
+ 
+let table = document.querySelector(".tiles-rows");
+let currentRow = table.firstElementChild;
+ 
+let winFlag = false;
+ 
+//Win Screen function. Called by checkWord if winFlag is true.
+function gameComplete() {
+    message.textContent = "You win!";
+}
+ 
+//Lose Screen function. Called by checkWord after the sixth wrong guess.
+function gameLost() {
+    message.textContent = "Out of guesses. The word was " + targetWord + ".";
+}
+ 
+//Updates letterCount with the amount of times that each letter appears in the targetWord.
+function countOccurances() {
+    for (let i = 0; i < targetWord.length; i++) {
+        let currentLetter = targetWord[i];
+ 
+        if (currentLetter in letterCount) {
+            letterCount[currentLetter]++;
+        }
+        else {
+            letterCount[currentLetter] = 1;
+        }
+    }
+}
+ 
+// If key is incorrect, then this function greys out the key on the on-screen keyboard.
+function deactivateKey(currentLetter) {
+    for (let key of keys) {
+        if (key.textContent == currentLetter) {
+            key.classList.add("inactive");
+        }
+    }
+}
+ 
+//When Enter is pressed, check the user's inputted word for correctness. Set Win/Lose condition. Increment attemptNumber.
+function checkWord() {
+ 
+    if (winFlag) {
+        return;
+    }
+    else if (attemptNumber > 6) {
+        return;
+    }
+ 
+    let currentCell = currentRow.firstElementChild;
+    let tempAvailableLetters = { ...letterCount };
+ 
+    if (currentWord.length < 5) {
+        message.textContent = "Need 5 letters.";
+        return;
+    }
+    message.textContent = "";
+ 
+    //Correct letter Pass
+    for (let i = 0; i < 5; i++) {
+        if (currentWord[i] == targetWord[i]) {
+            currentCell.classList.add("correct");
+            tempAvailableLetters[currentWord[i]]--;
+        }
+ 
+        currentCell = currentCell.nextElementSibling;
+    }
+ 
+    currentCell = currentRow.firstElementChild;
+ 
+    //Out-of-Order/Incorrect letter Pass
+    for (let i = 0; i < 5; i++) {
+ 
+        if (currentCell.classList.contains("correct")) {
+        }
+        else if (tempAvailableLetters[currentWord[i]] > 0) {
+            currentCell.classList.add("out-of-order");
+            tempAvailableLetters[currentWord[i]]--;
+        }
+        else {
+            currentCell.classList.add("incorrect");
+ 
+            if (!(currentWord[i] in letterCount)) {
+                deactivateKey(currentWord[i]);
+            }
+        }
+        currentCell = currentCell.nextElementSibling;
+    }
+ 
+    if (currentWord.join("") == targetWord) {
+        winFlag = true;
+    }
+ 
+    if (winFlag) {
+        gameComplete();
+    }
+    else if (attemptNumber == 6) {
+        gameLost();
+    }
+ 
+    attemptNumber++;
+    currentRow = currentRow.nextElementSibling;
+    currentWord = [];
+}
+ 
+// Give user input by displaying the pressed key inside the current cell.
+function displayLetter() {
+    let currentCell = currentRow.firstElementChild;
+ 
+    for (let i = 0; i < 5; i++) {
+        if (currentWord.length <= i) {
+            currentCell.textContent = "";
+        }
+        else {
+            currentCell.textContent = currentWord[i];
+        }
+        currentCell = currentCell.nextElementSibling;
+    }
+}
+ 
+// Get key pressed and push it into the currentWord array which contains the user's guess
+function insertLetter(newLetter) {
+    if (currentWord.length < 5 && !winFlag && attemptNumber <= 6) {
+        currentWord.push(newLetter);
+        displayLetter();
+    }
+}
+ 
+// Remove previous letter from the user's current attempt
+function removeLetter() {
+    if (currentWord.length > 0 && !winFlag && attemptNumber <= 6) {
+        currentWord.pop();
+        displayLetter();
+    }
+}
+ 
+// On-screen keyboard listener function for user input. Calls insertLetter function.
+function getLetter(event) {
+    let key = event.currentTarget.textContent;
+    insertLetter(key);
+    event.currentTarget.blur();   // so a later physical Enter doesn't "click" this button again
+}
+ 
+// Physical keyboard listener. Same actions as the on-screen keyboard.
+function getPhysicalKey(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();   // stops Enter from also clicking a focused button
+        checkWord();
+    }
+    else if (event.key === "Backspace") {
+        removeLetter();
+    }
+    else if (/^[a-zA-Z]$/.test(event.key)) {
+        insertLetter(event.key.toUpperCase());
+    }
+}
+ 
+for (const key of keys) {
+    key.addEventListener("click", getLetter);
+}
+backspace.addEventListener("click", function () { removeLetter(); backspace.blur(); });
+enter.addEventListener("click", function () { checkWord(); enter.blur(); });
+document.addEventListener("keydown", getPhysicalKey);
+ 
+countOccurances();
+ 

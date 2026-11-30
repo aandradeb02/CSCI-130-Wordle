@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accounts</title>
+</head>
+<body>
+    <header>
+        <h1>Wordle</h1>
+        <nav>
+            <ul>
+                <li><a href="home.html">Home</a></li>
+                <li><a href="rules.html">Rules</a></li>
+                <li><a href="game.html">Play</a></li>
+                <li><a href="leaderboard.html">Leaderboard</a></li>
+                <li><a href="accounts.html" aria-current="page"><strong>Accounts</strong></a></li>
+                <li><a href="creators.html">Creators</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Login</h2>
+        <form id="login-form">
+            <p>
+                <label for="login-username">Username:</label>
+                <input type="text" id="login-username" name="username" required>
+            </p>
+            <p>
+                <label for="login-password">Password:</label>
+                <input type="password" id="login-password" name="password" required>
+            </p>
+            <p>
+                <button type="submit">Login</button>
+            </p>
+        </form>
+
+        <form id="register-form">
+            <h2>Register</h2>
+            <p>
+                <label for="register-username">Username:</label>
+                <input type="text" id="register-username" name="username" required>
+            </p>
+            <p>
+                <label for="register-password">Password:</label>
+                <input type="password" id="register-password" name="password" required>
+            </p>
+            <p>
+                <button type="submit">Register</button>
+            </p>
+        </form>
+    </main>
+
+    <footer>
+        <p>CSCI 130 Wordle Project by Kevin Tigson and Alexander Andrade.</p>
+    </footer>
+</body>
+</html>

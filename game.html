@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Game</title>
+    <script src="game.js" defer></script>
+        <style>
+        /* Bare minimum so the board and colors are visible */
+        .tile {
+            width: 62px;
+            height: 62px;
+            border: 2px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+        }
+ 
+        .tiles-row1, .tiles-row2, .tiles-row3, .tiles-row4, .tiles-row5, .tiles-row6 {
+            grid-template-columns: repeat(5, 62px);
+            display: grid;
+            grid-gap: 5px;
+            margin-bottom: 5px;
+        }
+ 
+        .key {
+            width: 40px;
+            height: 50px;
+        }
+ 
+        .correct {
+            background-color: green;
+        }
+ 
+        .out-of-order {
+            background-color: yellow;
+        }
+ 
+        .incorrect {
+            background-color: gray;
+        }
+ 
+        .inactive {
+            background-color: #444;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Wordle</h1>
+        <nav>
+            <ul>
+                <li><a href="home.html">Home</a></li>
+                <li><a href="rules.html">Rules</a></li>
+                <li><a href="game.html" aria-current="page"><strong>Play</strong></a></li>
+                <li><a href="leaderboard.html">Leaderboard</a></li>
+                <li><a href="accounts.html">Accounts</a></li>
+                <li><a href="creators.html">Creators</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Game</h2>
+        <p id="message"></p>
+        <div class="tiles-rows">
+            <div class="tiles-row1">
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+            </div>
+            <div class="tiles-row2">
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+            </div>
+            <div class="tiles-row3">
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+            </div>
+            <div class="tiles-row4">
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+            </div>
+            <div class="tiles-row5">
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+            </div>
+            <div class="tiles-row6">
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+                <div class="tile"></div>
+            </div>
+        </div>
+
+        <!-- On-screen keyboard -->
+        <div class="keyboard-container">
+            <div class="keyboard-row1">
+                <button class="key">Q</button><button class="key">W</button><button class="key">E</button><button
+                    class="key">R</button><button class="key">T</button><button class="key">Y</button><button
+                    class="key">U</button><button class="key">I</button><button class="key">O</button><button
+                    class="key">P</button>
+            </div>
+            <div class="keyboard-row2">
+                <button class="key">A</button><button class="key">S</button><button class="key">D</button><button
+                    class="key">F</button><button class="key">G</button><button class="key">H</button><button
+                    class="key">J</button><button class="key">K</button><button class="key">L</button>
+            </div>
+            <div class="keyboard-row3">
+                <button class="enter">Enter</button>
+                <button class="key">Z</button><button class="key">X</button><button class="key">C</button><button
+                    class="key">V</button><button class="key">B</button><button class="key">N</button><button
+                    class="key">M</button>
+                <button class="backspace">Back</button>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <p>CSCI 130 Wordle Project by Kevin Tigson and Alexander Andrade.</p>
+    </footer>
+</body>
+
+</html>
