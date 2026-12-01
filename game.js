@@ -18,15 +18,85 @@ let table = document.querySelector(".tiles-rows");
 let currentRow = table.firstElementChild;
  
 let winFlag = false;
+
+let gameID = null;
+
+const request = {
+    method: "POST",
+    headers: new Headers({
+        "Content-Type": "application/json"
+    }),
+    body: JSON.stringify({
+        
+    })
+};
+
+fetch("new_game.php", request)
+    .then(function(response) {
+        return response.text();
+    }) .then(function(text) {
+    
+                console.log(text);
+
+        const json = JSON.parse(text);
+                   
+        if(json.gameID != null) {
+        
+            console.log("Game started #" + json.gameID);
+            gameID = json.gameID;
+        } else {
+            console.log("Game was unable to start.")
+        }  
+    })
  
 //Win Screen function. Called by checkWord if winFlag is true.
 function gameComplete() {
     message.textContent = "You win!";
+    
+    const request = {
+        method:  "POST",
+        headers: new Headers({
+            "Content-Type": "application/json"
+        }),
+        body: JSON.stringify({
+            status: "won",
+            attempts_used: attemptNumber,
+            gameID: gameID
+        })
+    }
+    
+    fetch("end_game.php", request) 
+        .then(function(response) {
+            return response.text();
+        }) .then(function(text) {
+            const json = JSON.parse(text);
+            console.log(json);
+        });
 }
  
 //Lose Screen function. Called by checkWord after the sixth wrong guess.
 function gameLost() {
     message.textContent = "Out of guesses. The word was " + targetWord + ".";
+    
+    const request = {
+        method: "POST",
+        headers: new Headers({
+            "Content-Type": "application/json"
+        }),
+        body: JSON.stringify({
+            status: "lost",
+            attempts_used: attemptNumber,
+            gameID: gameID
+        })
+    }
+    
+    fetch("end_game.php", request)
+        .then(function(response) {
+            return response.text();
+        }) .then(function(text) {
+            const json = JSON.parse(text);
+            console.log(json);
+        });
 }
  
 //Updates letterCount with the amount of times that each letter appears in the targetWord.
@@ -54,6 +124,11 @@ function deactivateKey(currentLetter) {
  
 //When Enter is pressed, check the user's inputted word for correctness. Set Win/Lose condition. Increment attemptNumber.
 function checkWord() {
+
+    if(gameID == null) {        //ELEPHANT
+        alert("Only users that are logged in can play at the moment.");
+        return;
+    }
  
     if (winFlag) {
         return;
@@ -135,6 +210,8 @@ function displayLetter() {
  
 // Get key pressed and push it into the currentWord array which contains the user's guess
 function insertLetter(newLetter) {
+    
+
     if (currentWord.length < 5 && !winFlag && attemptNumber <= 6) {
         currentWord.push(newLetter);
         displayLetter();
