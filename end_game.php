@@ -33,15 +33,14 @@
                     exit;
                 }
                 
-                $sql = "UPDATE games SET status = ?, attempts_used = ?, score = ?, completed_at = CURRENT_TIMESTAMP, duration_seconds = ? WHERE gameID = ? AND userID = ? AND status = 'in_progress'";
+                $sql = "UPDATE games SET status = ?, attempts_used = ?, score = ?, completed_at = CURRENT_TIMESTAMP, duration_seconds = TIMESTAMPDIFF(SECOND, started_at, NOW()) WHERE gameID = ? AND userID = ? AND status = 'in_progress'";
                 
                 $stmt = $conn->prepare($sql);
-                $stmt->bind_param("siiiii", $status_param, $attempts_used_param, $score_param, $duration_seconds_param, $gameID_param, $userID_param);
+                $stmt->bind_param("siiii", $status_param, $attempts_used_param, $score_param, $gameID_param, $userID_param);
                 
                 $status_param = $json["status"];
                 $attempts_used_param = $json["attempts_used"];
                 $score_param = $score;
-                $duration_seconds_param = 0; //FIX LATER
                 $gameID_param = $json["gameID"];
                 $userID_param = $_SESSION["userID"];
             
@@ -60,9 +59,16 @@
                 
                 
             $stmt->close();
+        } else {
+            header("Content-Type: application/json");
+            http_response_code(401);
+            echo json_encode(["err_msg" => "User is not logged in."]);
         }
+    } else {
+        header("Content-Type: application/json");
+        http_response_code(405);
         
-
+        echo json_encode(["err_msg" => "Incorrect method request."]);
     }
 
 
