@@ -23,6 +23,28 @@
 
     <main>
         <h2>Leaderboard</h2>
+        
+        <fieldset>
+            <legend>Stat</legend>
+                <label for="sorting-player">Player</label>
+                <input type="radio" name="sorting-category" id="sorting-player" class="sorting-category" value="username">
+            
+                <label for="sorting-score">Score</label>
+                <input type="radio" name="sorting-category" id="sorting-score" class="sorting-category" value="total_score" checked>
+            
+                <label for="sorting-games-played">Games Played</label>
+                <input type="radio" name="sorting-category" id="sorting-games-played" class="sorting-category" value="games_played">
+            
+                <label for="sorting-games-completed">Games Completed</label>
+                <input type="radio" name="sorting-category" id="sorting-games-completed" class="sorting-category" value="games_completed">
+            
+                <label for="sorting-total-time">Total Time</label>
+                <input type="radio" name="sorting-category" id="sorting-total-time" class="sorting-category" value="total_time">
+        </fieldset>
+        
+        <label for="sorting-order">Asc/Desc</label>
+        <input type="checkbox" id="sorting-order" checked>
+        
         <table border="1">
             <thead>
                 <tr>
