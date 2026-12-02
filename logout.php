@@ -10,7 +10,7 @@
         exit;
     }
     
-    if(!isset($_SESSION["user_id"])) {
+    if(!isset($_SESSION["userID"])) {
         http_response_code(401);
         echo json_encode(["logged_out" => false, "err_msg" => "User is not logged in."]);
         exit;
