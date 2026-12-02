@@ -24,9 +24,9 @@
     $sql = "SELECT user_accounts.userID, user_accounts.username,
                 COUNT(games.gameID) AS games_played,
                 COALESCE(SUM(games.score), 0) AS total_score,
-                COALESCE(SUM(games.status = 'won'), 0) AS total_wins,
+                COALESCE(SUM(games.status = 'won'), 0) AS games_won,
                 COALESCE(SUM(games.status IN ('won', 'lost')), 0) AS games_completed,
-                COALESCE(SUM(games.duration_seconds), 0) AS total_duration
+                COALESCE(SUM(games.duration_seconds), 0) AS total_time
             FROM user_accounts
             LEFT JOIN games ON user_accounts.userID = games.userID
             WHERE user_accounts.userID = ?
@@ -86,5 +86,3 @@
     $conn->close();
 
 ?>
-
-    
