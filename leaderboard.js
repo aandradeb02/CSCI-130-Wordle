@@ -1,8 +1,20 @@
+const sortingCategoryButtons = document.querySelectorAll(".sorting-category");
+const sortingOrderButton = document.querySelector("#sorting-order");
 
+function updateLeaderboard(event) {
+
+
+let sortingCategory = document.querySelector(".sorting-category:checked").value;
+let sortingOrder;
+    if(document.querySelector("#sorting-order").checked) {
+        sortingOrder = "DESC"
+    } else {
+        sortingOrder = "ASC";
+    }
 
 let json = [];
 
-fetch("leaderboard.php")
+fetch("leaderboard.php?sortingCategory=" + sortingCategory + "&sortingOrder=" + sortingOrder)
     .then(function(response) {
         return response.text();
     }) .then(function(text) {
@@ -11,6 +23,7 @@ fetch("leaderboard.php")
         console.log(json);
         
         let leaderboardBody = document.querySelector("#leaderboard-body");
+        leaderboardBody.innerHTML = "";
 
         for(let i = 0; i < json.length; i++) {
             let record = document.createElement("tr");
@@ -39,3 +52,13 @@ fetch("leaderboard.php")
         }
     });
     
+}
+
+
+for(const option of sortingCategoryButtons) {
+    option.addEventListener("click", updateLeaderboard);
+}
+
+sortingOrderButton.addEventListener("click", updateLeaderboard);
+
+updateLeaderboard();
