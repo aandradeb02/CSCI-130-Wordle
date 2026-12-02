@@ -8,11 +8,14 @@ let backspace = document.querySelector(".backspace");
 let enter = document.querySelector(".enter");
 let message = document.querySelector("#message");
  
-let targetWord = "WATER";   // TODO: pick randomly from GET /api/words
 let letterCount = {};
 let attemptNumber = 1;
- 
+
+// Array of guesses made by user
 let currentWord = [];
+
+// targetWord is later defined in a fetch request to words.php
+let targetWord = null;
  
 let table = document.querySelector(".tiles-rows");
 let currentRow = table.firstElementChild;
@@ -21,6 +24,7 @@ let winFlag = false;
 
 let gameID = null;
 
+// Create new entry in games database for current game if user is logged in.
 const request = {
     method: "POST",
     headers: new Headers({
@@ -48,6 +52,25 @@ fetch("new_game.php", request)
             console.log("Game was unable to start.")
         }  
     })
+    
+
+
+// Get word list from words.php
+fetch("words.php")
+    .then(function(response) {
+        return response.text();
+    }) .then(function(text) {
+        const json = JSON.parse(text);
+        let wordNumber = Math.floor(Math.random() * json.length);
+        targetWord = json[wordNumber].toUpperCase();
+        
+        console.log("The target word is: " + targetWord);
+        
+        countOccurances();
+    });
+    
+
+
  
 //Win Screen function. Called by checkWord if winFlag is true.
 function gameComplete() {
@@ -126,7 +149,10 @@ function deactivateKey(currentLetter) {
 function checkWord() {
 
     if(gameID == null) {        //ELEPHANT
-        alert("Only users that are logged in can play at the moment.");
+        message.textContent = "gameID has not been saved to the database yet.";
+        return;
+    } else if (targetWord == null) {
+        message.textContent ="Still searching for target word.";
         return;
     }
  
@@ -253,6 +279,4 @@ for (const key of keys) {
 backspace.addEventListener("click", function () { removeLetter(); backspace.blur(); });
 enter.addEventListener("click", function () { checkWord(); enter.blur(); });
 document.addEventListener("keydown", getPhysicalKey);
- 
-countOccurances();
  
