@@ -6,6 +6,8 @@
 let keys = document.querySelectorAll(".key");
 let backspace = document.querySelector(".backspace");
 let enter = document.querySelector(".enter");
+
+let welcomeMessage = document.querySelector("#welcome-message");
 let message = document.querySelector("#message");
  
 let letterCount = {};
@@ -24,6 +26,21 @@ let winFlag = false;
 
 let gameID = null;
 let startFlag = false; // Signals whether the game start fetch request to php has finished
+
+let username = null;
+
+fetch("me.php")
+    .then(function(response) {
+        return response.text();
+    }) .then(function(text) {
+        const json = JSON.parse(text);
+        username = json.username;
+        if(username != null) {
+            welcomeMessage.textContent = "Hello, " + username + "!";
+        } else {
+            welcomeMessage.textContent = "Hello, Guest!";
+        }
+    });
 
 // Create new entry in games database for current game if user is logged in.
 const request = {
@@ -46,7 +63,6 @@ fetch("new_game.php", request)
         const json = JSON.parse(text);
                    
         if(json.gameID != null) {
-            message.textContent = "Hello, ";
             console.log("Game started #" + json.gameID);
             gameID = json.gameID;
         } else {
