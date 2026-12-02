@@ -23,6 +23,7 @@ let currentRow = table.firstElementChild;
 let winFlag = false;
 
 let gameID = null;
+let startFlag = false; // Signals whether the game start fetch request to php has finished
 
 // Create new entry in games database for current game if user is logged in.
 const request = {
@@ -45,13 +46,18 @@ fetch("new_game.php", request)
         const json = JSON.parse(text);
                    
         if(json.gameID != null) {
-        
+            message.textContent = "Hello, ";
             console.log("Game started #" + json.gameID);
             gameID = json.gameID;
         } else {
-            console.log("Game was unable to start.")
+            console.log("Currently playing a game as a guest. User results will not be saved to the server.")
+            message.textContent = "Currently playing a game as a guest. Performance will not be recorded on the server.";
         }  
-    })
+        startFlag = true;
+    }) .catch(function(err) {
+        message.textContent = "Starting a game without saving user results.";
+        startFlag = true;
+    });
     
 
 
@@ -88,13 +94,15 @@ function gameComplete() {
         })
     }
     
-    fetch("end_game.php", request) 
-        .then(function(response) {
-            return response.text();
-        }) .then(function(text) {
-            const json = JSON.parse(text);
-            console.log(json);
-        });
+    if(gameID != null) {
+        fetch("end_game.php", request) 
+            .then(function(response) {
+                return response.text();
+            }) .then(function(text) {
+                const json = JSON.parse(text);
+                console.log(json);
+            });
+    }
 }
  
 //Lose Screen function. Called by checkWord after the sixth wrong guess.
@@ -113,13 +121,15 @@ function gameLost() {
         })
     }
     
-    fetch("end_game.php", request)
-        .then(function(response) {
-            return response.text();
-        }) .then(function(text) {
-            const json = JSON.parse(text);
-            console.log(json);
-        });
+    if(gameID != null) {
+        fetch("end_game.php", request)
+            .then(function(response) {
+                return response.text();
+            }) .then(function(text) {
+                const json = JSON.parse(text);
+                console.log(json);
+            });
+    }
 }
  
 //Updates letterCount with the amount of times that each letter appears in the targetWord.
@@ -148,11 +158,13 @@ function deactivateKey(currentLetter) {
 //When Enter is pressed, check the user's inputted word for correctness. Set Win/Lose condition. Increment attemptNumber.
 function checkWord() {
 
-    if(gameID == null) {        //ELEPHANT
-        message.textContent = "gameID has not been saved to the database yet.";
+    if (startFlag == false) {
+        message.textContent = "Game is still uploading user data to the server."
         return;
-    } else if (targetWord == null) {
-        message.textContent ="Still searching for target word.";
+    }
+
+    if (targetWord == null) {
+        message.textContent = "Still searching for target word.";
         return;
     }
  
