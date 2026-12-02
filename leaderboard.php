@@ -8,9 +8,12 @@
 
     if($_SERVER["REQUEST_METHOD"] == "GET") {
         
+        // ELEPHANT
         $sql = "SELECT user_accounts.username, COUNT(games.gameID) AS games_played, 
                 COALESCE(SUM(games.score), 0) AS total_score,
-                COALESCE(SUM(status = 'won'), 0) AS games_won
+                COALESCE(SUM(status = 'won'), 0) AS games_won,
+                COALESCE(SUM(games.status IN ('lost', 'won')), 0) AS games_completed, 
+                COALESCE(SUM(duration_seconds), 0) AS total_time
             FROM user_accounts 
             LEFT JOIN games ON user_accounts.userID = games.userID
             GROUP BY user_accounts.userID, user_accounts.username";
@@ -18,10 +21,14 @@
         // If the sorting category is a valid option: select it, otherwise sort by total_score
             $sortingCategory = "total_score";
 
-        if(isset($_GET["sortingCategory"])) {
+        if(isset($_GET["sortingCategory"])) {       // ELEPHANT make if one condition?
             if($_GET["sortingCategory"] == "games_played") {
                 $sortingCategory = $_GET["sortingCategory"];
             } else if ($_GET["sortingCategory"] == "games_won") {
+                $sortingCategory = $_GET["sortingCategory"];
+            } else if($_GET["sortingCategory"] == "games_completed") {
+                $sortingCategory = $_GET["sortingCategory"];
+            } else if($_GET["sortingCategory"] == "total_time") {
                 $sortingCategory = $_GET["sortingCategory"];
             } else if ($_GET["sortingCategory"] == "total_score") {
                 //Already set
@@ -55,7 +62,8 @@
         
         $assoc_arr = [];
         
-        while($record = $leaderboard->fetch_assoc()) { //ELEPHANT
+        //ELEPHANT
+        while($record = $leaderboard->fetch_assoc()) { 
             // Organaize each record into a JSON array.
             $assoc_arr[] = $record;
         }
