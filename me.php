@@ -7,7 +7,16 @@ require_once "connect_db.php";
 $conn->select_db("Wordle_DB");
 
 if(isset($_SESSION["userID"])) {
-    $sql = "SELECT username FROM user_accounts WHERE userID = ? LIMIT 1";
+    $sql = "SELECT user_accounts.username,
+                COUNT(games.gameID) AS games_played,
+                COALESCE(SUM(games.score), 0) AS total_score,
+                COALESCE(SUM(games.status = 'won'), 0) AS games_won,
+                COALESCE(SUM(games.status IN ('lost', 'won')), 0) AS games_completed,
+                COALESCE(SUM(games.duration_seconds), 0) AS total_time
+        FROM user_accounts 
+        LEFT JOIN games ON user_accounts.userID = games.userID
+        WHERE user_accounts.userID = ?
+        GROUP BY user_accounts.userID";
     
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $userID_parameter);
