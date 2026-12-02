@@ -68,18 +68,12 @@
     $stmt->fetch();
 
     echo json_encode([
-        "logged_in" => true,
-        "user" => [
-            "userID"   => (int)$userID,
-            "username" => $username
-        ],
-        "stats" => [
-            "total_score"     => (int)$total_score,
-            "games_played"    => (int)$games_played,
-            "games_won"       => (int)$games_won,
-            "games_completed" => (int)$games_completed,
-            "total_time"      => (int)$total_time      // seconds
-        ]
+        "username" => $username,
+        "games_played" => (int)$games_played,
+        "total_score" => (int)$total_score,
+        "games_won" => (int)$games_won,
+        "games_completed" => (int)$games_completed,
+        "total_time" => (int)$total_time
     ]);
 
     $stmt->close();
