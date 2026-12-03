@@ -24,6 +24,8 @@
         if(isset($_GET["sortingCategory"])) {       // ELEPHANT make if one condition?
             if($_GET["sortingCategory"] == "games_played") {
                 $sortingCategory = $_GET["sortingCategory"];
+            } else if ($_GET["sortingCategory"] == 'username')  {
+                $sortingCategory = $_GET["sortingCategory"];
             } else if ($_GET["sortingCategory"] == "games_won") {
                 $sortingCategory = $_GET["sortingCategory"];
             } else if($_GET["sortingCategory"] == "games_completed") {
