@@ -6,6 +6,7 @@
 let keys = document.querySelectorAll(".key");
 let backspace = document.querySelector(".backspace");
 let enter = document.querySelector(".enter");
+let newGame = document.querySelector("#new-game-button");
 
 let welcomeMessage = document.querySelector("#welcome-message");
 let message = document.querySelector("#message");
@@ -64,7 +65,8 @@ const request = {
     })
 };
 
-fetch("new_game.php", request)
+function loadNewGame() {
+    fetch("new_game.php", request)
     .then(function(response) {
         return response.text();
     }) .then(function(text) {
@@ -92,7 +94,9 @@ fetch("new_game.php", request)
         //When game begins start timer.
         beginTimer();
     });
-    
+}
+
+loadNewGame();
 
 
 // Get word list from words.php
@@ -118,10 +122,64 @@ fetch("words.php")
         beginTimer();
     });
 
+// After pressing new game button, reset all variables and feed in a new word
+function beginNewGame() {
+    if(startFlag == false || wordList.length == 0) {
+        return;
+    }
 
+    //Reset timer
+    clearInterval(timer);
+
+    // Reset all game variables
+    // Array of guesses made by user
+    currentWord = [];
+    // targetWord is later defined in a fetch request to words.php
+    targetWord = null;
+    currentRow = table.firstElementChild;
+ 
+    winFlag = false;
+    gameID = null;
+
+    timerStart = null;
+    timeElapsed = 0;
+    timer = null;
+
+    attemptNumber = 1;
+    letterCount = {};
+    startFlag = false;
+
+    // Reset tile color and letters to blank
+    currentRow =  table.firstElementChild;
+    let tiles = document.querySelectorAll(".tile");
+    for(let tile of tiles) {
+        tile.textContent = "";
+        tile.classList.remove("correct", "incorrect", "out-of-order");
+    }
+    
+    // Reset keyboard
+    for(let key of keys) {
+        key.classList.remove("inactive");
+    }
+
+    //Call php file
+    loadNewGame();
+
+    //Find new word:
+    //Randomly select the targetWord.
+    let wordNumber = Math.floor(Math.random() * wordList.length);
+    targetWord = wordList[wordNumber].toUpperCase();
+
+    countOccurances();
+
+    //Reset html visuals:
+    updateScore();
+    timeDisplay.textContent = timeElapsed;
+    message.textContent = "";
+}
 
 function beginTimer() {
-    if(startFlag == true && targetWord != null) {
+    if(startFlag == true && targetWord != null && timer == null) {
             timerStart = Date.now();
 
             timer = setInterval(function() {
@@ -175,7 +233,8 @@ function gameComplete() {
         body: JSON.stringify({
             status: "won",
             attempts_used: attemptNumber,
-            gameID: gameID
+            gameID: gameID,
+            duration_seconds: timeElapsed
         })
     }
     
@@ -203,7 +262,8 @@ function gameLost() {
         body: JSON.stringify({
             status: "lost",
             attempts_used: attemptNumber,
-            gameID: gameID
+            gameID: gameID,
+            duration_seconds: timeElapsed
         })
     }
     
@@ -398,4 +458,4 @@ for (const key of keys) {
 backspace.addEventListener("click", function () { removeLetter(); backspace.blur(); });
 enter.addEventListener("click", function () { checkWord(); enter.blur(); });
 document.addEventListener("keydown", getPhysicalKey);
- 
+newGame.addEventListener("click", beginNewGame)
