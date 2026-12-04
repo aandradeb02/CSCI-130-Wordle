@@ -13,6 +13,12 @@ let message = document.querySelector("#message");
 let currentScore = document.querySelector("#current-score");
 let timeDisplay = document.querySelector("#time-display")
 
+let outcomeSummary = document.querySelector("#game-results")
+let outcome = document.querySelector("#game-results-outcome");
+let outcomeWord = document.querySelector("#game-results-word");
+let outcomeScore = document.querySelector("#game-results-score");
+let outcomeTime = document.querySelector("#game-results-time")
+
 let letterCount = {};
 let attemptNumber = 1;
 
@@ -54,6 +60,7 @@ fetch("me.php")
         }
     });
 
+    //DOES THIS WoRK ELEPHANT
 // Create new entry in games database for current game if user is logged in.
 const request = {
     method: "POST",
@@ -64,6 +71,48 @@ const request = {
         
     })
 };
+
+// Get word list from words.php
+fetch("words.php")
+    .then(function(response) {
+        return response.text();
+    }) .then(function(text) {
+        const json = JSON.parse(text);
+
+        wordList = json.map(function(word) {
+            return word.toUpperCase();
+        })
+
+        //Randomly select the targetWord.
+        let wordNumber = Math.floor(Math.random() * json.length);
+        targetWord = json[wordNumber].toUpperCase();
+        
+        console.log("The target word is: " + targetWord);
+        
+        countOccurances();
+        
+        //Start timer if all server calls finish.
+        beginTimer();
+    });
+
+function displayResults () {
+    if(winFlag) {
+        outcome.textContent = "You Win!";
+        outcomeScore.textContent = currentScore.textContent;
+
+    } else {
+        outcome.textContent = "You Lose.";
+        outcomeScore.textContent = 0;
+
+    }
+
+    outcomeWord.textContent = targetWord;
+
+    outcomeTime.textContent = timeElapsed;
+
+
+    outcomeSummary.hidden = false;
+}
 
 function loadNewGame() {
     fetch("new_game.php", request)
@@ -99,34 +148,17 @@ function loadNewGame() {
 loadNewGame();
 
 
-// Get word list from words.php
-fetch("words.php")
-    .then(function(response) {
-        return response.text();
-    }) .then(function(text) {
-        const json = JSON.parse(text);
 
-        wordList = json.map(function(word) {
-            return word.toUpperCase();
-        })
 
-        //Randomly select the targetWord.
-        let wordNumber = Math.floor(Math.random() * json.length);
-        targetWord = json[wordNumber].toUpperCase();
-        
-        console.log("The target word is: " + targetWord);
-        
-        countOccurances();
-        
-        //Start timer if all server calls finish.
-        beginTimer();
-    });
+
 
 // After pressing new game button, reset all variables and feed in a new word
 function beginNewGame() {
     if(startFlag == false || wordList.length == 0) {
         return;
     }
+
+    outcomeSummary.hidden = true;
 
     //Reset timer
     clearInterval(timer);
@@ -224,6 +256,7 @@ function gameComplete() {
     clearInterval(timer);
 
     message.textContent = "You win!";
+    displayResults();
     
     const request = {
         method:  "POST",
@@ -253,6 +286,7 @@ function gameComplete() {
 function gameLost() {
     clearInterval(timer);
     message.textContent = "Out of guesses. The word was " + targetWord + ".";
+    displayResults();
     
     const request = {
         method: "POST",
