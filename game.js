@@ -9,7 +9,9 @@ let enter = document.querySelector(".enter");
 
 let welcomeMessage = document.querySelector("#welcome-message");
 let message = document.querySelector("#message");
- 
+let currentScore = document.querySelector("#current-score");
+let timeDisplay = document.querySelector("#time-display")
+
 let letterCount = {};
 let attemptNumber = 1;
 
@@ -28,6 +30,15 @@ let gameID = null;
 let startFlag = false; // Signals whether the game start fetch request to php has finished
 
 let username = null;
+
+let wordList = [];
+
+//ELEPHANT Is this the only way?
+let timerStart = null;
+let timeElapsed = 0;
+let timer = null;
+
+
 
 fetch("me.php")
     .then(function(response) {
@@ -70,9 +81,16 @@ fetch("new_game.php", request)
             message.textContent = "Currently playing a game as a guest. Performance will not be recorded on the server.";
         }  
         startFlag = true;
+
+        //When game begins start timer.
+        beginTimer();
+
     }) .catch(function(err) {
         message.textContent = "Starting a game without saving user results.";
         startFlag = true;
+
+        //When game begins start timer.
+        beginTimer();
     });
     
 
@@ -83,19 +101,70 @@ fetch("words.php")
         return response.text();
     }) .then(function(text) {
         const json = JSON.parse(text);
+
+        wordList = json.map(function(word) {
+            return word.toUpperCase();
+        })
+
+        //Randomly select the targetWord.
         let wordNumber = Math.floor(Math.random() * json.length);
         targetWord = json[wordNumber].toUpperCase();
         
         console.log("The target word is: " + targetWord);
         
         countOccurances();
+        
+        //Start timer if all server calls finish.
+        beginTimer();
     });
-    
 
 
+
+function beginTimer() {
+    if(startFlag == true && targetWord != null) {
+            timerStart = Date.now();
+
+            timer = setInterval(function() {
+            timeElapsed = Math.floor((Date.now() - timerStart) / 1000);
+            timeDisplay.textContent = timeElapsed;
+
+            console.log(timeElapsed);
+       }, 1000);
+    }
+}
+
+//Update the current score in the html file 
+function updateScore() {
+    switch (attemptNumber) {
+        case 1:
+            currentScore.textContent = 1024
+            break;
+        case 2:
+            currentScore.textContent = 512
+            break;
+        case 3:
+            currentScore.textContent = 256
+            break;
+        case 4:
+            currentScore.textContent = 128
+            break;
+        case 5:
+            currentScore.textContent = 64
+            break;
+        case 6:
+            currentScore.textContent = 32;
+            break;
+        default:
+            currentScore.textContent = 0;
+            break;
+    }
+
+}
  
 //Win Screen function. Called by checkWord if winFlag is true.
 function gameComplete() {
+    clearInterval(timer);
+
     message.textContent = "You win!";
     
     const request = {
@@ -123,6 +192,7 @@ function gameComplete() {
  
 //Lose Screen function. Called by checkWord after the sixth wrong guess.
 function gameLost() {
+    clearInterval(timer);
     message.textContent = "Out of guesses. The word was " + targetWord + ".";
     
     const request = {
@@ -171,14 +241,16 @@ function deactivateKey(currentLetter) {
     }
 }
  
-//When Enter is pressed, check the user's inputted word for correctness. Set Win/Lose condition. Increment attemptNumber.
+//When Enter is pressed, check the user's inputted word for correctness. Two passes that check the user's input for correctness then occurances and location. Set Win/Lose condition. Increment attemptNumber.
 function checkWord() {
 
+    //If fetch have not completed yet:
     if (startFlag == false) {
         message.textContent = "Game is still uploading user data to the server."
         return;
     }
 
+    // if fetch is not complete.
     if (targetWord == null) {
         message.textContent = "Still searching for target word.";
         return;
@@ -199,6 +271,16 @@ function checkWord() {
         return;
     }
     message.textContent = "";
+
+    //Check currentWord against all of the words in the wordlist. If not alert user and return to prevent submitting a non-existent word.
+    if(!wordList.includes(currentWord.join(""))) {
+        message.textContent = "Word is not in the list.";
+
+        // Ensure that the currentWord is reset if the word doesn't exist in the word list.
+        currentWord = [];
+        displayLetter();
+        return;
+    }
  
     //Correct letter Pass
     for (let i = 0; i < 5; i++) {
@@ -230,7 +312,10 @@ function checkWord() {
         }
         currentCell = currentCell.nextElementSibling;
     }
+
+    
  
+    // COMMENT THIS!
     if (currentWord.join("") == targetWord) {
         winFlag = true;
     }
@@ -243,6 +328,12 @@ function checkWord() {
     }
  
     attemptNumber++;
+
+    if(winFlag == false) {
+        updateScore();      //update score after attempt number increments. 
+    }
+
+    //Move to next tile row.
     currentRow = currentRow.nextElementSibling;
     currentWord = [];
 }
@@ -266,7 +357,7 @@ function displayLetter() {
 function insertLetter(newLetter) {
     
 
-    if (currentWord.length < 5 && !winFlag && attemptNumber <= 6) {
+    if (currentWord.length < 5 && !winFlag && attemptNumber <= 6 && startFlag == true && targetWord != null) {
         currentWord.push(newLetter);
         displayLetter();
     }
