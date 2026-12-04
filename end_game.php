@@ -7,15 +7,23 @@
     
 
 
+    // Check if the sent request is a post method.
     if($_SERVER["REQUEST_METHOD"] == "POST") {
         if(isset($_SESSION["userID"])) {
             $rawData = file_get_contents("php://input");
             $json = json_decode($rawData, true);
             
-                if(!isset($json["gameID"], $json["status"], $json["attempts_used"])) {
+                if(!isset($json["gameID"], $json["status"], $json["attempts_used"], $json["duration_seconds"])) {
                     header("Content-Type: application/json");
                     http_response_code(400);
                     echo json_encode(["game_updated" => false, "err_msg" => "Missing some game information."]);
+                    exit;
+                }
+
+                if(!is_numeric($json["duration_seconds"]) || $json["duration_seconds"] < 0) {
+                    header("Content-Type: application/json");
+                    http_response_code(400);
+                    echo json_encode(["game_updated" => false, "err_msg" => "duration_seconds is not valid."]);
                     exit;
                 }
         
@@ -33,14 +41,15 @@
                     exit;
                 }
                 
-                $sql = "UPDATE games SET status = ?, attempts_used = ?, score = ?, completed_at = CURRENT_TIMESTAMP, duration_seconds = TIMESTAMPDIFF(SECOND, started_at, NOW()) WHERE gameID = ? AND userID = ? AND status = 'in_progress'";
+                $sql = "UPDATE games SET status = ?, attempts_used = ?, score = ?, completed_at = CURRENT_TIMESTAMP, duration_seconds = ? WHERE gameID = ? AND userID = ? AND status = 'in_progress'";
                 
                 $stmt = $conn->prepare($sql);
-                $stmt->bind_param("siiii", $status_param, $attempts_used_param, $score_param, $gameID_param, $userID_param);
+                $stmt->bind_param("siiiii", $status_param, $attempts_used_param, $score_param, $duration_seconds_param, $gameID_param, $userID_param);
                 
                 $status_param = $json["status"];
                 $attempts_used_param = $json["attempts_used"];
                 $score_param = $score;
+                $duration_seconds_param = $json["duration_seconds"];
                 $gameID_param = $json["gameID"];
                 $userID_param = $_SESSION["userID"];
             
