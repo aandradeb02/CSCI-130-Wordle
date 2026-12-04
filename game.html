@@ -70,7 +70,7 @@
         <p id="welcome-message"></p>
         <p id="message"></p>
         <p>Current Score: <span id="current-score">1024</span></p>
-        <p>Time left: <span id="time-display">0</span></p>
+        <p>Time elapsed: <span id="time-display">0</span></p>
         <button id="new-game-button">New Game</button>
         <div class="tiles-rows">
             <div class="tiles-row1">
@@ -138,6 +138,16 @@
                 <button class="backspace">Back</button>
             </div>
         </div>
+
+        <!-- Game Results-->
+        <div id="game-results" hidden>
+            <h2>Game Result: </h2>
+            <p><span id="game-results-outcome"></span></p>
+            <p>Target Word: <span id="game-results-word"></span></p>
+            <p>Points Earned: <span id="game-results-score"></span></p>
+            <p>Time taken: <span id="game-results-time"></span> seconds</p>
+        </div>
+
     </main>
     <footer>
         <p>CSCI 130 Wordle Project by Kevin Tigson and Alexander Andrade.</p>
