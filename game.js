@@ -442,7 +442,8 @@ function checkWord() {
         currentCell = currentCell.nextElementSibling;
     }
 
-    
+    // Read this guess's results out loud for screen readers (live region).
+    announceGuess();
  
     // COMMENT THIS!
     if (currentWord.join("") == targetWord) {
@@ -467,6 +468,27 @@ function checkWord() {
     currentWord = [];
 }
  
+// Put the current row's results in #message, which has role="status" (a live region),
+// so screen readers announce it automatically (spec 13: not color alone).
+// Example: "Guess 2: C correct, R wrong spot, A not in word, N not in word, E correct."
+function announceGuess() {
+    let results = [];
+    let currentCell = currentRow.firstElementChild;
+
+    for (let i = 0; i < 5; i++) {
+        let state = "not in word";
+        if (currentCell.classList.contains("correct")) {
+            state = "correct";
+        } else if (currentCell.classList.contains("out-of-order")) {
+            state = "wrong spot";
+        }
+        results.push(currentWord[i] + " " + state);
+        currentCell = currentCell.nextElementSibling;
+    }
+
+    message.textContent = "Guess " + attemptNumber + ": " + results.join(", ") + ".";
+}
+
 // Give user input by displaying the pressed key inside the current cell.
 function displayLetter() {
     let currentCell = currentRow.firstElementChild;
