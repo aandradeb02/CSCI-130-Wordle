@@ -68,6 +68,16 @@
     <main>
         <h2>Game</h2>
         <p id="welcome-message"></p>
+        <!-- Logged-in player's stats (spec section 8). Stays hidden for guests. -->
+        <section id="player-stats" hidden>
+            <h3>Your Stats</h3>
+            <ul>
+                <li>Cumulative score: <span id="stat-score">0</span></li>
+                <li>Games played: <span id="stat-played">0</span></li>
+                <li>Games won: <span id="stat-won">0</span></li>
+                <li>Total time played: <span id="stat-time">00:00:00</span></li>
+            </ul>
+        </section>
         <p id="message"></p>
         <p>Current Score: <span id="current-score">1024</span></p>
         <p>Time elapsed: <span id="time-display">0</span></p>

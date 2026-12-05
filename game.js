@@ -47,18 +47,46 @@ let timer = null;
 
 
 
-fetch("me.php")
-    .then(function(response) {
-        return response.text();
-    }) .then(function(text) {
-        const json = JSON.parse(text);
-        username = json.username;
-        if(username != null) {
+let playerStats = document.querySelector("#player-stats");
+
+// Turn seconds into hh:mm:ss, e.g. 3725 -> "01:02:05"
+function formatTime(totalSeconds) {
+    let hours = Math.floor(totalSeconds / 3600);
+    let minutes = Math.floor((totalSeconds % 3600) / 60);
+    let seconds = totalSeconds % 60;
+    return [hours, minutes, seconds].map(function(n) {
+        return String(n).padStart(2, "0");
+    }).join(":");
+}
+
+// Get the logged-in player's name and stats from me.php and show them (spec section 8).
+// Guests get a 401 with no username, so the stats stay hidden.
+function loadPlayerStats() {
+    fetch("me.php")
+        .then(function(response) {
+            return response.text();
+        }) .then(function(text) {
+            const json = JSON.parse(text);
+            username = json.username;
+
+            if(username == null) {
+                welcomeMessage.textContent = "Hello, Guest!";
+                playerStats.hidden = true;
+                return;
+            }
+
             welcomeMessage.textContent = "Hello, " + username + "!";
-        } else {
-            welcomeMessage.textContent = "Hello, Guest!";
-        }
-    });
+            document.querySelector("#stat-score").textContent = json.total_score;
+            document.querySelector("#stat-played").textContent = json.games_played;
+            document.querySelector("#stat-won").textContent = json.games_won;
+            document.querySelector("#stat-time").textContent = formatTime(json.total_time);
+            playerStats.hidden = false;
+        }) .catch(function() {
+            playerStats.hidden = true;      // server problem: hide instead of showing wrong numbers
+        });
+}
+
+loadPlayerStats();
 
     //DOES THIS WoRK ELEPHANT
 // Create new entry in games database for current game if user is logged in.
@@ -127,6 +155,7 @@ function loadNewGame() {
         if(json.gameID != null) {
             console.log("Game started #" + json.gameID);
             gameID = json.gameID;
+            loadPlayerStats();          // "games played" just went up
         } else {
             console.log("Currently playing a game as a guest. User results will not be saved to the server.")
             message.textContent = "Currently playing a game as a guest. Performance will not be recorded on the server.";
@@ -278,6 +307,9 @@ function gameComplete() {
             }) .then(function(text) {
                 const json = JSON.parse(text);
                 console.log(json);
+                if(json.game_updated == true) {
+                    loadPlayerStats();      // score, wins and time changed
+                }
             });
     }
 }
@@ -308,6 +340,9 @@ function gameLost() {
             }) .then(function(text) {
                 const json = JSON.parse(text);
                 console.log(json);
+                if(json.game_updated == true) {
+                    loadPlayerStats();      // score, wins and time changed
+                }
             });
     }
 }
