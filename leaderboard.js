@@ -1,16 +1,22 @@
 const sortingCategoryButtons = document.querySelectorAll(".sorting-category");
-const sortingOrderButton = document.querySelector("#sorting-order");
+const sortingOrderButtons = document.querySelectorAll(".sorting-order");
+
+// Turn seconds into hh:mm:ss, e.g. 3725 -> "01:02:05" (spec section 9)
+function formatTime(totalSeconds) {
+    let hours = Math.floor(totalSeconds / 3600);
+    let minutes = Math.floor((totalSeconds % 3600) / 60);
+    let seconds = totalSeconds % 60;
+    return [hours, minutes, seconds].map(function(n) {
+        return String(n).padStart(2, "0");
+    }).join(":");
+}
 
 function updateLeaderboard(event) {
 
 
 let sortingCategory = document.querySelector(".sorting-category:checked").value;
-let sortingOrder;
-    if(document.querySelector("#sorting-order").checked) {
-        sortingOrder = "DESC"
-    } else {
-        sortingOrder = "ASC";
-    }
+// "DESC" (highest first) or "ASC" (lowest first), from the Order radio buttons.
+let sortingOrder = document.querySelector(".sorting-order:checked").value;
 
 let json = [];
 
@@ -45,7 +51,7 @@ fetch("leaderboard.php?sortingCategory=" + sortingCategory + "&sortingOrder=" + 
             record.appendChild(recordData);
             
             recordData = document.createElement("td");
-            recordData.textContent = json[i].total_time;
+            recordData.textContent = formatTime(json[i].total_time);
             record.appendChild(recordData);
     
             leaderboardBody.appendChild(record);
@@ -59,6 +65,8 @@ for(const option of sortingCategoryButtons) {
     option.addEventListener("click", updateLeaderboard);
 }
 
-sortingOrderButton.addEventListener("click", updateLeaderboard);
+for(const option of sortingOrderButtons) {
+    option.addEventListener("click", updateLeaderboard);
+}
 
 updateLeaderboard();

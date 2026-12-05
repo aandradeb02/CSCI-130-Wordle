@@ -5,6 +5,7 @@
 
     $username = $password = "";
     $username_err = $password_err = "";
+    $login_err = "";     // one message for a wrong username OR a wrong password (spec 7)
     
     if($_SERVER["REQUEST_METHOD"] == "POST") {
         $rawData = file_get_contents("php://input");
@@ -68,11 +69,14 @@
                                 $conn->close();
                                 exit;
                             } else {
-                                $password_err = "Invalid password";
+                                // Wrong password: same message as a wrong username.
+                                $login_err = "Invalid username or password.";
                             }
                         }
                     } else {
-                        $username_err = "No account exists with that username in the database.";
+                        // No such username: same message as a wrong password, so the login
+                        // form can't be used to find out which usernames exist (spec 7).
+                        $login_err = "Invalid username or password.";
                     }
                 } else {
                     header("Content-Type: application/json");
@@ -88,13 +92,14 @@
             } 
         } 
         
-        if (!empty($username_err) || !empty($password_err)) {
+        if (!empty($username_err) || !empty($password_err) || !empty($login_err)) {
             header("Content-Type: application/json");
             http_response_code(401);
             
             echo json_encode(["login_status" => false, 
                 "username_err" => $username_err, 
-                "password_err" => $password_err
+                "password_err" => $password_err,
+                "login_err" => $login_err
                 ]);
         }
     }
