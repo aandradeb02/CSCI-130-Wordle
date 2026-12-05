@@ -17,6 +17,7 @@
             justify-content: center;
             font-size: 28px;
             font-weight: bold;
+            position: relative;     /* lets the state symbol sit in the corner */
         }
  
         .tiles-row1, .tiles-row2, .tiles-row3, .tiles-row4, .tiles-row5, .tiles-row6 {
@@ -46,7 +47,23 @@
         .inactive {
             background-color: #444;
             color: white;
+            text-decoration: line-through;     /* not color alone: crossed out = not in word */
         }
+
+        /* Spec 13: don't show letter state by color alone.
+           Each colored tile also gets a symbol in its corner:
+           check = correct spot, arrows = wrong spot, X = not in word */
+        .tile.correct::after,
+        .tile.out-of-order::after,
+        .tile.incorrect::after {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 14px;
+        }
+        .tile.correct::after      { content: "\2713"; }   /* check mark */
+        .tile.out-of-order::after { content: "\2194"; }   /* left-right arrow */
+        .tile.incorrect::after    { content: "\2715"; }   /* X */
     </style>
 </head>
 
@@ -67,7 +84,21 @@
 
     <main>
         <h2>Game</h2>
-        <p id="message"></p>
+        <p id="welcome-message"></p>
+        <!-- Logged-in player's stats (spec section 8). Stays hidden for guests. -->
+        <section id="player-stats" hidden>
+            <h3>Your Stats</h3>
+            <ul>
+                <li>Cumulative score: <span id="stat-score">0</span></li>
+                <li>Games played: <span id="stat-played">0</span></li>
+                <li>Games won: <span id="stat-won">0</span></li>
+                <li>Total time played: <span id="stat-time">00:00:00</span></li>
+            </ul>
+        </section>
+        <p id="message" role="status"></p>     <!-- live region: screen readers read every change (spec 13) -->
+        <p>Current Score: <span id="current-score">1024</span></p>
+        <p>Time elapsed: <span id="time-display">0</span></p>
+        <button id="new-game-button">New Game</button>
         <div class="tiles-rows">
             <div class="tiles-row1">
                 <div class="tile"></div>
@@ -134,6 +165,16 @@
                 <button class="backspace">Back</button>
             </div>
         </div>
+
+        <!-- Game Results-->
+        <div id="game-results" hidden>
+            <h2>Game Result: </h2>
+            <p><span id="game-results-outcome"></span></p>
+            <p>Target Word: <span id="game-results-word"></span></p>
+            <p>Points Earned: <span id="game-results-score"></span></p>
+            <p>Time taken: <span id="game-results-time"></span> seconds</p>
+        </div>
+
     </main>
     <footer>
         <p>CSCI 130 Wordle Project by Kevin Tigson and Alexander Andrade.</p>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Leaderboard</title>
+    <script src="leaderboard.js" defer></script>
 </head>
 <body>
     <header>
@@ -22,6 +23,35 @@
 
     <main>
         <h2>Leaderboard</h2>
+        
+        <fieldset>
+            <legend>Stat</legend>
+                <label for="sorting-player">Player</label>
+                <input type="radio" name="sorting-category" id="sorting-player" class="sorting-category" value="username">
+            
+                <label for="sorting-score">Score</label>
+                <input type="radio" name="sorting-category" id="sorting-score" class="sorting-category" value="total_score" checked>
+            
+                <label for="sorting-games-played">Games Played</label>
+                <input type="radio" name="sorting-category" id="sorting-games-played" class="sorting-category" value="games_played">
+            
+                <label for="sorting-games-completed">Games Completed</label>
+                <input type="radio" name="sorting-category" id="sorting-games-completed" class="sorting-category" value="games_completed">
+            
+                <label for="sorting-total-time">Total Time</label>
+                <input type="radio" name="sorting-category" id="sorting-total-time" class="sorting-category" value="total_time">
+        </fieldset>
+        
+        <!-- Two clearly labeled choices, so the active direction is always visible (spec 9) -->
+        <fieldset>
+            <legend>Order</legend>
+                <label for="sorting-desc">Descending (highest first, Z to A)</label>
+                <input type="radio" name="sorting-order" id="sorting-desc" class="sorting-order" value="DESC" checked>
+
+                <label for="sorting-asc">Ascending (lowest first, A to Z)</label>
+                <input type="radio" name="sorting-order" id="sorting-asc" class="sorting-order" value="ASC">
+        </fieldset>
+        
         <table border="1">
             <thead>
                 <tr>
