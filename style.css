@@ -1,0 +1,134 @@
+/* dark background, white text */
+body {
+    margin: 0;
+    background: #242424;
+    color: #ffffff;
+}
+
+/* word tile letters stay black (otherwise they'd inherit the white text above) */
+.tile {
+    color: #000000;
+}
+
+/* top bar */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 20px;
+    min-height: 60px;
+    background: #1c1c1c;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+/* tabs */
+header nav {
+    align-self: stretch;      /* makes the tabs as tall as the bar, so the underline sits on the bar's bottom edge */
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+header nav ul {
+    display: flex;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+header nav a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 14px;
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #a7a7a7;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+header nav a:hover {
+    color: #ffffff;
+}
+
+/* current page tab */
+header nav a[aria-current="page"] {
+    color: #ffffff;
+    border-bottom-color: #6ebf8b;
+}
+
+header nav a strong {
+    font-weight: 500;
+}
+
+/* footer bar */
+footer {
+    background: #1c1c1c;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 16px 20px;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* green button (the :not() parts leave the game keyboard keys alone) */
+button:not(.key):not(.enter):not(.backspace) {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 34px;
+    border: 0;
+    border-radius: 6px;
+    background: #6ebf8b;
+    color: #000000;
+    cursor: pointer;
+}
+
+button:not(.key):not(.enter):not(.backspace):hover {
+    filter: brightness(1.1);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* top bar on phones */
+@media (max-width: 600px) {
+    header {
+        flex-wrap: wrap;
+        gap: 0;
+        padding: 10px 12px 0;
+    }
+
+    header h1 {
+        width: 100%;
+        font-size: 22px;
+    }
+
+    header nav {
+        width: 100%;
+        height: 44px;
+    }
+
+    header nav a {
+        padding: 0 10px;
+        font-size: 14px;
+    }
+}
