@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Game</title>
+    <link rel="stylesheet" href="style.css">
     <script src="game.js" defer></script>
         <style>
         /* Bare minimum so the board and colors are visible */
@@ -64,6 +65,22 @@
         .tile.correct::after      { content: "\2713"; }   /* check mark */
         .tile.out-of-order::after { content: "\2194"; }   /* left-right arrow */
         .tile.incorrect::after    { content: "\2715"; }   /* X */
+
+        /* Center the board on the page */
+        .tiles-rows {
+            width: fit-content;     /* the board is only as wide as its 5 tiles... */
+            margin: 0 auto;         /* ...so equal auto margins left and right center it */
+        }
+
+        /* Center the keyboard under the board */
+        .keyboard-container {
+            width: fit-content;     /* as wide as its longest row (Q to P) */
+            margin: 16px auto 0;    /* a little space under the board, centered left/right */
+        }
+
+        .keyboard-row1, .keyboard-row2, .keyboard-row3 {
+            text-align: center;     /* the shorter rows (A-L, Enter-Back) line up in the middle */
+        }
     </style>
 </head>
 
