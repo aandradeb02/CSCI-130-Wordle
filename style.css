@@ -81,6 +81,7 @@ footer {
     background: #1c1c1c;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 16px 20px;
+    text-align: center;
 }
 
 footer p {
