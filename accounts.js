@@ -10,6 +10,28 @@ const meLeaderboardHead = document.querySelector("#me-leaderboard-head");
 const loginButton = document.querySelector("#login-button");
 const logoutButton = document.querySelector("#logout-button");
 
+// Turn seconds into hh:mm:ss, e.g. 3725 -> "01:02:05" (spec section 9)
+function formatTime(totalSeconds) {
+    let hours = Math.floor(totalSeconds / 3600);
+    let minutes = Math.floor((totalSeconds % 3600) / 60);
+    let seconds = totalSeconds % 60;
+    return [hours, minutes, seconds].map(function(n) {
+        return String(n).padStart(2, "0");
+    }).join(":");
+}
+
+// Collect the error messages the server sent back, so the user sees why it failed
+// instead of a generic "failed" message (spec 4: validation feedback).
+function serverErrors(json, fallback) {
+    let messages = [json.username_err, json.password_err, json.confirm_password_err,
+                    json.login_err, json.err_msg, json.error_msg, json.registration_failed_message];
+    messages = messages.filter(function(m) { return m; });   // keep only non-empty ones
+    if(messages.length > 0) {
+        return messages.join(" ");
+    }
+    return fallback;
+}
+
 function submitLoginForm(event) {
     event.preventDefault() // ELEPHANT
 
@@ -34,8 +56,10 @@ function submitLoginForm(event) {
                 updateMeLeaderboard();
                 loginMessage.textContent = "Successfully logged in!"
             } else {
-                loginMessage.textContent = "Failed to log in."
+                loginMessage.textContent = serverErrors(json, "Failed to log in.");
             }
+        }) .catch(function() {
+            loginMessage.textContent = "Could not reach the server. Please try again.";
         });
         
 }
@@ -64,8 +88,10 @@ function submitRegisterForm(event) {
             if(json.registration_successful == true) {
                 registerMessage.textContent = "Registration successful! New account created. Please log in.";
             } else {
-                registerMessage.textContent = "Registration failed.";
+                registerMessage.textContent = serverErrors(json, "Registration failed.");
             }
+        }) .catch(function() {
+            registerMessage.textContent = "Could not reach the server. Please try again.";
         });
 }
 
@@ -151,7 +177,7 @@ fetch("me.php")
             meRecord.appendChild(meData);
             
             meData = document.createElement("td");
-            meData.textContent = json.total_time;
+            meData.textContent = formatTime(json.total_time);
             meRecord.appendChild(meData);
             
             meLeaderboard.appendChild(meRecord);

@@ -20,6 +20,14 @@
                     exit;
                 }
 
+                // attempts_used and gameID must be whole numbers (for example, 2.5 attempts is not valid).
+                if(!is_int($json["attempts_used"]) || !is_int($json["gameID"])) {
+                    header("Content-Type: application/json");
+                    http_response_code(400);
+                    echo json_encode(["game_updated" => false, "err_msg" => "Not an accepted game result."]);
+                    exit;
+                }
+
                 if(!is_numeric($json["duration_seconds"]) || $json["duration_seconds"] < 0) {
                     header("Content-Type: application/json");
                     http_response_code(400);

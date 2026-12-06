@@ -32,6 +32,7 @@
     
     $username = $password = $confirm_password = "";
     $username_err = $password_err = $confirm_password_err = "";
+    $username_taken = false;    // true -> respond with 409 Conflict instead of 400
     
     
     
@@ -70,7 +71,7 @@
                     
                     if($stmt->num_rows == 1) {
                         $username_err = "Username already exists in database.";
-                        http_response_code(409);
+                        $username_taken = true;
                     }
                     else {
                         $username = trim($json["username"]);
@@ -131,7 +132,22 @@
                 $parameter_username = trim($json["username"]);
                 $parameter_password = password_hash(trim($json["password"]), PASSWORD_DEFAULT);
                 
-                if($stmt->execute()) {
+                // If two people register the same name at the same moment, the UNIQUE
+                // username column rejects the second one (MySQL error 1062): answer 409.
+                try {
+                    $inserted = $stmt->execute();
+                } catch(mysqli_sql_exception $e) {
+                    if($e->getCode() == 1062) {
+                        header("Content-Type: application/json");
+                        http_response_code(409);
+                        echo json_encode(["registration_successful" => false,
+                            "username_err" => "Username already exists in database."]);
+                        exit;
+                    }
+                    throw $e;   // any other database error -> JSON 500 from connect_db.php
+                }
+
+                if($inserted) {
                     //header("Location: login.php");
                     header("Content-Type: application/json");
                     
@@ -148,7 +164,12 @@
             }
         } else {
             header("Content-Type: application/json");
-            http_response_code(400);
+            // 409 Conflict when the username is taken, 400 for any other invalid input.
+            if($username_taken) {
+                http_response_code(409);
+            } else {
+                http_response_code(400);
+            }
             
             echo json_encode([
                 "registration_successful" => false,
