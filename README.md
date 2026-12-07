@@ -55,8 +55,19 @@ Columns:
 * duration_seconds: Time taken by the user.
 
 ## API
+* GET guesses.php
+    - Obtain the list of allowed guesses. Contains a list of more words than the words.php file.
+    - PUBLIC: Accessible to everyone.
+    - GET request: No parameters
+    - JSON response: array of five-letter words.
+    - JSON error response: err_msg
 * GET words.php
+    - Grab the word list of target words.
+    - PUBLIC: Accessible to everyone.
+    - GET request: No parameters
+    - JSON response: err_msg
 * POST register.php
+    - 
 * POST login.php
 * POST logout.php
 * GET me.php
@@ -76,3 +87,7 @@ Columns:
     - PUBLIC: Accessible to everyone.
     - GET request: sortingCategory, sortingOrder
     - JSON response: List of usernames, games_played, total_score, total_time, games_completed, games_won.
+
+## Citations:
+Used the target word list from: `https://github.com/Kinkelin/WordleCompetition/blob/main/data/official/shuffled_real_wordles.txt`
+Used the guesses word list from: `https://github.com/Kinkelin/WordleCompetition/blob/main/data/official/official_allowed_guesses`
