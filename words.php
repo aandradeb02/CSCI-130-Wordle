@@ -1,37 +1,17 @@
 <?php
 
-    /* The dataset used in this project:
+    /* The dataset used for target words in this project:
         https://github.com/Kinkelin/WordleCompetition/blob/main/data/official/shuffled_real_wordles.txt
     */
     
-    header("Content-Type: application/json");
-
-    // Read the file. @ hides PHP's warning so the response stays valid JSON.
-    $lines = @file("words.txt");
-    if($lines === false) {
-        http_response_code(500);
-        echo json_encode(["err_msg" => "Word list file not found."]);
-        exit;
-    }
-
-    // Make every word lowercase and only keep words that are exactly 5 letters (a-z)
     $words = [];
+
+    $lines = file("words.txt");
     foreach($lines as $line) {
-        $word = strtolower(trim($line));
-        if(preg_match('/^[a-z]{5}$/', $word)) {
-            $words[] = $word;
-        }
+        $words[] = trim($line);
     }
-
-    // Remove duplicates (array_values renumbers the list so it stays a JSON array)
-    $words = array_values(array_unique($words));
-
-    if(count($words) == 0) {
-        http_response_code(500);
-        echo json_encode(["err_msg" => "Word list is empty."]);
-        exit;
-    }
-
+    
+    header("Content-Type: application/json");
     echo json_encode($words);
 
 ?>
