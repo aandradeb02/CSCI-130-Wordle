@@ -35,6 +35,36 @@
             <li>Letters that are in the word but in the wrong position are highlighted in yellow</li>
             <li>Letters that are in the word and in the correct position are highlighted in green</li>
             <li>Letters that are not in the word are highlighted in gray</li>
+            <li>Each colored letter also gets a symbol: a check mark for green, arrows for yellow, and an X for gray</li>
+            <li>If a letter is in your guess more times than it is in the word, only that many of them get highlighted. Exact matches get green first, then any leftover ones get yellow</li>
+        </ul>
+
+        <h2>Scoring</h2>
+        <p>
+        A win starts at 1024 points and the points get cut in half for every extra guess the player needs.
+        If the player doesn't get the word in six guesses they get 0 points.
+        </p>
+        <table border="1">
+            <thead>
+                <tr><th>Guess</th><th>Points</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>1024</td></tr>
+                <tr><td>2</td><td>512</td></tr>
+                <tr><td>3</td><td>256</td></tr>
+                <tr><td>4</td><td>128</td></tr>
+                <tr><td>5</td><td>64</td></tr>
+                <tr><td>6</td><td>32</td></tr>
+                <tr><td>Not solved</td><td>0</td></tr>
+            </tbody>
+        </table>
+
+        <h2>End of the Game</h2>
+        <ul>
+            <li>The game ends right away when the player guesses the word</li>
+            <li>The game also ends after the sixth guess if the word wasn't found</li>
+            <li>At the end the game shows the word, the points earned, and how long it took</li>
+            <li>Log in to save your score and show up on the leaderboard</li>
         </ul>
 
     </main>
