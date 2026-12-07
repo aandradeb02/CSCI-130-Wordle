@@ -1,7 +1,7 @@
 <?php
 
     /* The dataset used in this project:
-        https://github.com/tabatkins/wordle-list/blob/main/words
+        https://github.com/Kinkelin/WordleCompetition/blob/main/data/official/shuffled_real_wordles.txt
     */
     
     $words = [];

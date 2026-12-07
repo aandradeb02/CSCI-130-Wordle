@@ -39,6 +39,7 @@ let startFlag = false; // Signals whether the game start fetch request to php ha
 let username = null;
 
 let wordList = [];
+let allowedGuesses = [];
 
 //ELEPHANT Is this the only way?
 let timerStart = null;
@@ -99,6 +100,21 @@ const request = {
         
     })
 };
+
+// Get word list from words.php
+fetch("guesses.php")
+    .then(function(response) {
+        return response.text();
+    }) .then(function(text) {
+        const json = JSON.parse(text);
+
+        allowedGuesses = json.map(function(word) {
+            return word.toUpperCase();
+        })
+        
+        //Start timer if all server calls finish.
+        beginTimer();
+    });
 
 // Get word list from words.php
 fetch("words.php")
@@ -183,7 +199,7 @@ loadNewGame();
 
 // After pressing new game button, reset all variables and feed in a new word
 function beginNewGame() {
-    if(startFlag == false || wordList.length == 0) {
+    if(startFlag == false || wordList.length == 0 || allowedGuesses.length == 0) {
         return;
     }
 
@@ -240,7 +256,7 @@ function beginNewGame() {
 }
 
 function beginTimer() {
-    if(startFlag == true && targetWord != null && timer == null) {
+    if(startFlag == true && targetWord != null && timer == null && allowedGuesses.length > 0) {
             timerStart = Date.now();
 
             timer = setInterval(function() {
@@ -384,6 +400,10 @@ function checkWord() {
         message.textContent = "Still searching for target word.";
         return;
     }
+
+    if (allowedGuesses.length == 0) {
+        return;
+    }
  
     if (winFlag) {
         return;
@@ -402,7 +422,7 @@ function checkWord() {
     message.textContent = "";
 
     //Check currentWord against all of the words in the wordlist. If not alert user and return to prevent submitting a non-existent word.
-    if(!wordList.includes(currentWord.join(""))) {
+    if(!wordList.includes(currentWord.join("")) && !allowedGuesses.includes(currentWord.join(""))) {
         message.textContent = "Word is not in the list.";
 
         // Ensure that the currentWord is reset if the word doesn't exist in the word list.
@@ -508,7 +528,7 @@ function displayLetter() {
 function insertLetter(newLetter) {
     
 
-    if (currentWord.length < 5 && !winFlag && attemptNumber <= 6 && startFlag == true && targetWord != null) {
+    if (currentWord.length < 5 && !winFlag && attemptNumber <= 6 && startFlag == true && targetWord != null && allowedGuesses.length > 0) {
         currentWord.push(newLetter);
         displayLetter();
     }

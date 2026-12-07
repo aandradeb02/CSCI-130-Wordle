@@ -60,6 +60,11 @@ Columns:
 * POST login.php
 * POST logout.php
 * GET me.php
+    - Get logged-in player's lifetime statistics.
+    - PRIVATE: Requires users to be logged in.
+    - SESSION variable: checking userID to pull records
+    - JSON response: username, games_played, total_score, games_won, games_completed, total_time.
+    - JSON error response: logged_in, err_msg
 * POST new_game.php
 * POST end_game.php
     - Update games mySQL table with the stats of a completed game and calculate the score based on number of attempts
@@ -67,4 +72,7 @@ Columns:
     - JSON request: gameID, status, attempts_used, duration_seconds
     - JSON response: err_msg, game_updated
 * GET leaderboard.php
-*
+    - Obtain statistics for all players and sort according to specified category and order.
+    - PUBLIC: Accessible to everyone.
+    - GET request: sortingCategory, sortingOrder
+    - JSON response: List of usernames, games_played, total_score, total_time, games_completed, games_won.
