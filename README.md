@@ -36,14 +36,14 @@ This project does not use environment variables please modify the connect_db.php
 
 ## Database
 Wordle_DB holds two different tables:
-###user_accounts: Holds the login information for the user accounts of the registered players.
+### user_accounts: Holds the login information for the user accounts of the registered players.
 columns:
 * userID - Auto-Incremented, Primary key, used for identifing a user
 * username - Player Defined gamertag
 * password_hash - Password is hashed for security reasons
 * created_at - Time and Date of registration
 
-###games: Holds the game statistics for games played by logged-in players.
+### games: Holds the game statistics for games played by logged-in players.
 Columns:
 * userID - Foreign Key, Identifies the player
 * gameID - Auto-Incremented, Primary key, identifies the game
@@ -59,22 +59,28 @@ Columns:
     - Obtain the list of allowed guesses. Contains a list of more words than the words.php file.
     - PUBLIC: Accessible to everyone.
     - GET request: No parameters
-    - JSON response: array of five-letter words.
-    - JSON error response: err_msg
+    - JSON response: array of guesses.
 * GET words.php
     - Grab the word list of target words.
     - PUBLIC: Accessible to everyone.
     - GET request: No parameters
-    - JSON response: err_msg
+    - JSON response: array of target words
 * POST register.php
     - Register user to the database after validating their inputs. Hash the password before inserting into database.
     - PUBLIC: Accessible to everyone.
     - JSON request: username, password, confirm_password.
     - JSON response: registration successful, registration_falied_message, registration_successful, username_err, password_err, confirm_password_err, error_msg
 * POST login.php
-    - 
+    - Authenticate the login credentials to login user. Creates a session variable containing the userID.
+    - PUBLIC: Accessible to everyone
+    - JSON request: username, password
+    - JSON response: login_status, username_err, password_err, login_err, error_msg
 * POST logout.php
-    - 
+    - Remove all session variables to log the user out.
+    - PRIVAATE: Requires users to be logged in.
+    - POST request: No data
+    - JSON response: logged_out
+    - JSON Error response.
 * GET me.php
     - Get logged-in player's lifetime statistics.
     - PRIVATE: Requires users to be logged in.
@@ -93,11 +99,19 @@ Columns:
     - JSON request: gameID, status, attempts_used, duration_seconds
     - JSON response: err_msg, game_updated
 * GET leaderboard.php
-    - Obtain statistics for all players and sort according to specified category and order.
+    - Obtain statistics for all players and sort according to specified category and order. 
     - PUBLIC: Accessible to everyone.
     - GET request: sortingCategory, sortingOrder
     - JSON response: List of usernames, games_played, total_score, total_time, games_completed, games_won.
+ 
+## Testing Plan
+
+
+## Datasets:
+* words.txt: List of target words that may be selected as a solution to the game.
+* guesses.txt: List of possible words the player can guess. 
 
 ## Citations:
 Used the target word list from: `https://github.com/Kinkelin/WordleCompetition/blob/main/data/official/shuffled_real_wordles.txt`
 Used the guesses word list from: `https://github.com/Kinkelin/WordleCompetition/blob/main/data/official/official_allowed_guesses`
+
