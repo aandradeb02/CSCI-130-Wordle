@@ -6,6 +6,23 @@
     <title>Leaderboard</title>
     <link rel="stylesheet" href="style.css">
     <script src="leaderboard.js" defer></script>
+    <style>
+        /* center the leaderboard table, with space above it */
+        table {
+            margin: 24px auto 0;
+            border-collapse: collapse;     /* merges the double lines from border="1" into single lines */
+        }
+
+        th, td {
+            border: 1px solid #444444;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #1c1c1c;
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -27,30 +44,30 @@
         
         <fieldset>
             <legend>Stat</legend>
-                <label for="sorting-player">Player</label>
                 <input type="radio" name="sorting-category" id="sorting-player" class="sorting-category" value="username">
+                <label for="sorting-player">Player</label>
             
-                <label for="sorting-score">Score</label>
                 <input type="radio" name="sorting-category" id="sorting-score" class="sorting-category" value="total_score" checked>
+                <label for="sorting-score">Score</label>
             
-                <label for="sorting-games-played">Games Played</label>
                 <input type="radio" name="sorting-category" id="sorting-games-played" class="sorting-category" value="games_played">
+                <label for="sorting-games-played">Games Played</label>
             
-                <label for="sorting-games-completed">Games Completed</label>
                 <input type="radio" name="sorting-category" id="sorting-games-completed" class="sorting-category" value="games_completed">
+                <label for="sorting-games-completed">Games Completed</label>
             
-                <label for="sorting-total-time">Total Time</label>
                 <input type="radio" name="sorting-category" id="sorting-total-time" class="sorting-category" value="total_time">
+                <label for="sorting-total-time">Total Time</label>
         </fieldset>
         
         <!-- Two clearly labeled choices, so the active direction is always visible (spec 9) -->
         <fieldset>
             <legend>Order</legend>
-                <label for="sorting-desc">Descending (highest first, Z to A)</label>
                 <input type="radio" name="sorting-order" id="sorting-desc" class="sorting-order" value="DESC" checked>
+                <label for="sorting-desc">Descending (highest first, Z to A)</label>
 
-                <label for="sorting-asc">Ascending (lowest first, A to Z)</label>
                 <input type="radio" name="sorting-order" id="sorting-asc" class="sorting-order" value="ASC">
+                <label for="sorting-asc">Ascending (lowest first, A to Z)</label>
         </fieldset>
         
         <table border="1">
