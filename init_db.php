@@ -1,17 +1,18 @@
 <?php
 
     /* This php file creates a mysql database.
-        The database called Wordle_DB is created and 2 tables are established:
+        The database called Wordle_DB is created and 2 tables are established  IF THEY DO NOT EXIST :
             1. user_accounts
             2. games
     */
     
+    //Connects to SQL server, does not connect to a database.
     require_once "connect_db.php";
     
     //Check/Create database
-    $sql = "CREATE DATABASE IF NOT EXISTS Wordle_DB"; //ELEPHANT CHECK IF NOT EXISTS 
+    $sql = "CREATE DATABASE IF NOT EXISTS Wordle_DB"; 
     if($conn->query($sql)) {
-        echo "Created database.";
+        echo "Created/initialized database.";
     } else {
         echo "Failed to create database. #" . $conn->errno . ". " . $conn->error;
     }
@@ -20,7 +21,7 @@
     $conn->select_db("Wordle_DB");
     
     
-    //Creation of user_accounts:
+    //Creation of user_accounts: Store user information such as userID, usernames, hashed passwords, and registration date+time.
     $sql = "CREATE TABLE IF NOT EXISTS user_accounts(
                 userID INT AUTO_INCREMENT PRIMARY KEY,
                 username VARCHAR(30) NOT NULL UNIQUE,
@@ -28,13 +29,15 @@
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )";
 
+    //Respond whether user_accounts table creation was successful
     if($conn->query($sql)) {
         echo "Created user accounts table.";
     } else {
         echo "Failed to create user accounts table. #" . $conn->errno;
     }
     
-    //Creation of games table for each game.
+    //Creation of games table: Store game records and statistics such as the userID, attempts, duration, status, score, start and complete times. 
+    //Foreign Key associate each userID in the user_accounts table with the userID in the games table.
     $sql = "CREATE TABLE IF NOT EXISTS games(
                 userID INT NOT NULL,
                 FOREIGN KEY (userID) REFERENCES user_accounts(userID),
