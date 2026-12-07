@@ -105,7 +105,7 @@ Columns:
     - JSON response: List of usernames, games_played, total_score, total_time, games_completed, games_won.
  
 ## Testing Plan
-
+Screenshots showing experiments and testing are in the testImages folder.
 
 ## Datasets:
 * words.txt: List of target words that may be selected as a solution to the game.
