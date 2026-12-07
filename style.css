@@ -1,12 +1,47 @@
+/* fonts: Bungee for titles and tile letters, Nunito for everything else */
+@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700&display=swap");
+
 /* dark background, white text */
 body {
     margin: 0;
     background: #242424;
     color: #ffffff;
+    font-family: "Nunito", Arial, sans-serif;
 }
 
-/* word tile letters stay black (otherwise they'd inherit the white text above) */
+/* buttons and text boxes don't use the page font unless told to */
+button, input {
+    font-family: inherit;
+}
+
+header h1, main h2 {
+    font-family: "Bungee", Impact, sans-serif;
+}
+
+/* page content: centered column with space on the sides */
+main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 20px;
+}
+
+/* links */
+a {
+    color: #6ebf8b;
+}
+
+a:hover {
+    color: #8fd4a8;
+}
+
+/* word tile letters are white while typing so they show up on the dark page */
 .tile {
+    color: #ffffff;
+    font-family: "Bungee", Impact, sans-serif;
+}
+
+/* once a guess is checked, the colored tiles use black letters so they're easy to read */
+.tile.correct, .tile.out-of-order, .tile.incorrect {
     color: #000000;
 }
 
@@ -74,6 +109,21 @@ header nav a[aria-current="page"] {
 
 header nav a strong {
     font-weight: 500;
+}
+
+/* keyboard focus outline: blue on the page */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid #4da3ff;
+    outline-offset: 2px;
+}
+
+/* keyboard focus outline: green on the top menu tabs
+   (drawn inside the tab, because the menu would cut off an outline drawn outside it) */
+header nav a:focus-visible {
+    outline: 2px solid #6ebf8b;
+    outline-offset: -3px;
 }
 
 /* footer bar */

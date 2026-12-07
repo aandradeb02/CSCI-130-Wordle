@@ -101,12 +101,20 @@ const request = {
     })
 };
 
-// Get word list from words.php
+// Get the list of extra allowed guesses from guesses.php
 fetch("guesses.php")
     .then(function(response) {
+        if(!response.ok) {
+            throw new Error("the server returned error " + response.status + ".");
+        }
         return response.text();
     }) .then(function(text) {
         const json = JSON.parse(text);
+
+        // Make sure we actually got a list of words back
+        if(!Array.isArray(json) || json.length == 0) {
+            throw new Error("the guess list is empty or in the wrong format.");
+        }
 
         allowedGuesses = json.map(function(word) {
             return word.toUpperCase();
@@ -114,14 +122,24 @@ fetch("guesses.php")
         
         //Start timer if all server calls finish.
         beginTimer();
+    }) .catch(function(err) {
+        message.textContent = "Couldn't load the guess list: " + err.message + " Please refresh the page.";
     });
 
 // Get word list from words.php
 fetch("words.php")
     .then(function(response) {
+        if(!response.ok) {
+            throw new Error("the server returned error " + response.status + ".");
+        }
         return response.text();
     }) .then(function(text) {
         const json = JSON.parse(text);
+
+        // Make sure we actually got a list of words back
+        if(!Array.isArray(json) || json.length == 0) {
+            throw new Error("the word list is empty or in the wrong format.");
+        }
 
         wordList = json.map(function(word) {
             return word.toUpperCase();
@@ -137,7 +155,14 @@ fetch("words.php")
         
         //Start timer if all server calls finish.
         beginTimer();
+    }) .catch(function(err) {
+        message.textContent = "Couldn't load the word list: " + err.message + " Please refresh the page.";
     });
+
+// Show why a finished game couldn't be saved, after the win/lose message.
+function showSaveError(reason) {
+    message.textContent = message.textContent + " (Your result couldn't be saved: " + reason + ")";
+}
 
 function displayResults () {
     if(winFlag) {
@@ -325,7 +350,11 @@ function gameComplete() {
                 console.log(json);
                 if(json.game_updated == true) {
                     loadPlayerStats();      // score, wins and time changed
+                } else {
+                    showSaveError(json.err_msg || "server error.");
                 }
+            }) .catch(function() {
+                showSaveError("could not reach the server.");
             });
     }
 }
@@ -358,7 +387,11 @@ function gameLost() {
                 console.log(json);
                 if(json.game_updated == true) {
                     loadPlayerStats();      // score, wins and time changed
+                } else {
+                    showSaveError(json.err_msg || "server error.");
                 }
+            }) .catch(function() {
+                showSaveError("could not reach the server.");
             });
     }
 }

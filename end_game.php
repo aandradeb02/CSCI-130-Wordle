@@ -37,7 +37,8 @@
                 }
 
                 //Reject if duration_seconds is not a number or negative.. 
-                if(!is_numeric($json["duration_seconds"]) || $json["duration_seconds"] < 0) {
+                // Duration must be a number between 0 and 86400 seconds (24 hours max)
+                if(!is_numeric($json["duration_seconds"]) || $json["duration_seconds"] < 0 || $json["duration_seconds"] > 86400) {
                     header("Content-Type: application/json");
                     http_response_code(400);
                     echo json_encode(["game_updated" => false, "err_msg" => "duration_seconds is not valid."]);

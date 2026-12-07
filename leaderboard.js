@@ -19,6 +19,18 @@ let sortingCategory = document.querySelector(".sorting-category:checked").value;
 let sortingOrder = document.querySelector(".sorting-order:checked").value;
 
 let json = [];
+let leaderboardBody = document.querySelector("#leaderboard-body");
+
+// Puts a single message row in the table (used for errors and an empty leaderboard)
+function showTableMessage(text) {
+    leaderboardBody.innerHTML = "";
+    let row = document.createElement("tr");
+    let cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = text;
+    row.appendChild(cell);
+    leaderboardBody.appendChild(row);
+}
 
 fetch("leaderboard.php?sortingCategory=" + sortingCategory + "&sortingOrder=" + sortingOrder)
     .then(function(response) {
@@ -27,8 +39,18 @@ fetch("leaderboard.php?sortingCategory=" + sortingCategory + "&sortingOrder=" + 
         json = JSON.parse(text);
         
         console.log(json);
+
+        // The server sends {err_msg: ...} instead of a list when something goes wrong
+        if(!Array.isArray(json)) {
+            showTableMessage("Couldn't load the leaderboard: " + (json.err_msg || "server error."));
+            return;
+        }
+
+        if(json.length == 0) {
+            showTableMessage("No games played yet.");
+            return;
+        }
         
-        let leaderboardBody = document.querySelector("#leaderboard-body");
         leaderboardBody.innerHTML = "";
 
         for(let i = 0; i < json.length; i++) {
@@ -56,6 +78,8 @@ fetch("leaderboard.php?sortingCategory=" + sortingCategory + "&sortingOrder=" + 
     
             leaderboardBody.appendChild(record);
         }
+    }) .catch(function() {
+        showTableMessage("Couldn't load the leaderboard: could not reach the server.");
     });
     
 }

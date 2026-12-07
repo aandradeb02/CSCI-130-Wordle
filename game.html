@@ -12,7 +12,7 @@
         .tile {
             width: 62px;
             height: 62px;
-            border: 2px solid black;
+            border: 2px solid #565758;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -29,8 +29,14 @@
         }
  
         .key {
-            width: 40px;
+            width: min(40px, 8.5vw);   /* 40px on desktop, shrinks on phones so the top row fits */
             height: 50px;
+        }
+
+        /* light gray keys */
+        .key, .enter, .backspace {
+            background-color: #b8b8b8;
+            color: #000000;
         }
  
         .correct {
@@ -38,7 +44,7 @@
         }
  
         .out-of-order {
-            background-color: yellow;
+            background-color: #d4a72c;     /* mustard */
         }
  
         .incorrect {

@@ -147,8 +147,11 @@ let json = null;
 meLeaderboardHead.innerHTML = "";
 meLeaderboard.innerHTML = "";
 
+let status = 0;
+
 fetch("me.php")
     .then(function(response) {
+        status = response.status;
         return response.text();
     }) .then(function(text) {
         json = JSON.parse(text);
@@ -183,7 +186,13 @@ fetch("me.php")
             meLeaderboard.appendChild(meRecord);
         } else {
             showLoggedOut();
+            // 401 just means nobody is logged in. Anything else is a real error.
+            if(status != 401) {
+                loginMessage.textContent = "Couldn't load your stats: " + (json.err_msg || "server error.");
+            }
         }
+    }) .catch(function() {
+        loginMessage.textContent = "Couldn't load your stats: could not reach the server.";
     });
 
 }

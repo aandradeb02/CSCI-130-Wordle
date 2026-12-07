@@ -69,7 +69,9 @@
         }
         
         // Append ORDER BY Sorting category and sorting order to the SELECT SQL statement
-        $sql = $sql . " ORDER BY " . $sortingCategory . " " . $sortingOrder;
+        // Tie-breakers (spec section 9): more completed games, then less total time, then username A to Z
+        $sql = $sql . " ORDER BY " . $sortingCategory . " " . $sortingOrder
+            . ", games_completed DESC, total_time ASC, username ASC";
         
         $leaderboard = $conn->query($sql);
         
