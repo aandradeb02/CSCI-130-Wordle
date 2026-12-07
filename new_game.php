@@ -1,5 +1,11 @@
 <?php
     
+    /*
+        Create a new game if the player is logged-in.
+        Sets all in-progress games to abandoned.
+        Return the gameID in JSON
+    */
+
     session_start();
     
     require_once "connect_db.php";
@@ -8,8 +14,6 @@
     //Check if users are logged in.
     if(isset($_SESSION["userID"])) {
         if($_SERVER["REQUEST_METHOD"] == "POST") {
-            //$rawData = file_get_contents("php://input");
-            //$json = json_decode($rawData, true);
 
             // Check if any games are in-progess by the logged in user, if so set to abandoned.
             $sql = "UPDATE games SET status = 'abandoned' WHERE userID = ? AND status = 'in_progress'";
@@ -40,10 +44,8 @@
         
             if($stmt->execute()) {
             
-            
-                //$sql = "SELECT gameID FROM games WHERE userID == $_SESSION['userID']";
-            
-                $gameID = $conn->insert_id;         //ELEPHANT look for alternative for insert_id in professor's notes.
+                //Get the gameID for the new game
+                $gameID = $conn->insert_id;      
             
                 header("Content-Type: application/json");
                 echo json_encode(["gameID" => $gameID]);
