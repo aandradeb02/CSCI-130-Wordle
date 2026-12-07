@@ -1,29 +1,9 @@
 <?php
 
-    /*
-        ELEPHANT
-        NEED TO ADD fetch() and JSON implementation alongside(or place post inside fetch()) for calling the information 
-        5. Combining all three for your Wordle registration
-    This is where everything connects.
-
-    Suppose Alice enters her username and password into your Wordle registration page.
-
-    JavaScript could send the information to PHP like this:
-    const response = await fetch("register.php", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-        username: "Alice",
-        password: "wordle123",
-        confirm_password: "wordle123"
-    })
-    });
-
-    const result = await response.json();
-
-    console.log(result);
+    /* register.php
+       Validate registration information to insert the user's account in the database.
+       Hash the password before inserting into database.
+       Return json for the outcome of the registration
     */
     
 
@@ -44,13 +24,13 @@
     
         if(!is_array($json)) {
             header("Content-Type: application/json");
-            http_response_code(400);                        //ELEPHANT ELEPHANT ELEPHANT ELEPHANT
+            http_response_code(400);          
         
             echo json_encode(["registration_failed_message" => "JSON in incorrect format."]);
             exit;
         }
     
-        //Username, exists, is not empty, correct amount of characters validation
+        // Confirm username information is valid and checks if the username is already in the database.
         if (!isset($json["username"])) {
             $username_err = "No username was set.";
         } else if(!is_string($json["username"])) {
@@ -60,7 +40,7 @@
         } else if(strlen(trim($json["username"])) > 30) {
             $username_err = "Username has too many characters. (30 character limit).";
         } else {
-            //Username is unique validation
+            //Chick if username is unique validation
             $sql = "SELECT userID FROM user_accounts WHERE username = ?";
             
             if($stmt = $conn->prepare($sql)) {
@@ -122,14 +102,16 @@
             }
         }
         
+        //Create account if no errors for username, password, and confirm password occur.
         if(empty($username_err) && empty($password_err) && empty($confirm_password_err)) {
             $sql = "INSERT INTO user_accounts (username, password_hash) VALUES (?, ?)";
             
             if($stmt = $conn->prepare($sql)) {
-                //Bind
                 $stmt->bind_param("ss", $parameter_username, $parameter_password);
                 
                 $parameter_username = trim($json["username"]);
+
+                //Hash the password before inserting into database.
                 $parameter_password = password_hash(trim($json["password"]), PASSWORD_DEFAULT);
                 
                 // If two people register the same name at the same moment, the UNIQUE
@@ -148,14 +130,13 @@
                 }
 
                 if($inserted) {
-                    //header("Location: login.php");
                     header("Content-Type: application/json");
                     
                     echo json_encode(["registration_successful" => true]);
                     exit;
                 } else {
                     header("Content-Type: application/json");
-                    http_response_code(500);        //ELEPHANT ELEPHANT ELEPHANT
+                    http_response_code(500); 
                     
                     echo json_encode(["registration_successful" => false, 
                         "error_msg" => "Failed to execute statement."]);
