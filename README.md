@@ -67,4 +67,7 @@ Columns:
     - JSON request: gameID, status, attempts_used, duration_seconds
     - JSON response: err_msg, game_updated
 * GET leaderboard.php
-*
+    - Obtain statistics for all players and sort according to specified category and order.
+    - PUBLIC: Accessible to everyone.
+    - GET request: sortingCategory, sortingOrder
+    - JSON response: List of usernames, games_played, total_score, total_time, games_completed, games_won.
