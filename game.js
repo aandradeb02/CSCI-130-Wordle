@@ -149,7 +149,6 @@ fetch("words.php")
         let wordNumber = Math.floor(Math.random() * json.length);
         targetWord = json[wordNumber].toUpperCase();
         
-        console.log("The target word is: " + targetWord);
         
         countOccurances();
         
