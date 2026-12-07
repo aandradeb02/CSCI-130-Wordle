@@ -39,6 +39,7 @@ let startFlag = false; // Signals whether the game start fetch request to php ha
 let username = null;
 
 let wordList = [];
+let allowedGuesses = [];
 
 //ELEPHANT Is this the only way?
 let timerStart = null;
@@ -100,12 +101,45 @@ const request = {
     })
 };
 
-// Get word list from words.php
-fetch("words.php")
+// Get the list of extra allowed guesses from guesses.php
+fetch("guesses.php")
     .then(function(response) {
+        if(!response.ok) {
+            throw new Error("the server returned error " + response.status + ".");
+        }
         return response.text();
     }) .then(function(text) {
         const json = JSON.parse(text);
+
+        // Make sure we actually got a list of words back
+        if(!Array.isArray(json) || json.length == 0) {
+            throw new Error("the guess list is empty or in the wrong format.");
+        }
+
+        allowedGuesses = json.map(function(word) {
+            return word.toUpperCase();
+        })
+        
+        //Start timer if all server calls finish.
+        beginTimer();
+    }) .catch(function(err) {
+        message.textContent = "Couldn't load the guess list: " + err.message + " Please refresh the page.";
+    });
+
+// Get word list from words.php
+fetch("words.php")
+    .then(function(response) {
+        if(!response.ok) {
+            throw new Error("the server returned error " + response.status + ".");
+        }
+        return response.text();
+    }) .then(function(text) {
+        const json = JSON.parse(text);
+
+        // Make sure we actually got a list of words back
+        if(!Array.isArray(json) || json.length == 0) {
+            throw new Error("the word list is empty or in the wrong format.");
+        }
 
         wordList = json.map(function(word) {
             return word.toUpperCase();
@@ -121,7 +155,14 @@ fetch("words.php")
         
         //Start timer if all server calls finish.
         beginTimer();
+    }) .catch(function(err) {
+        message.textContent = "Couldn't load the word list: " + err.message + " Please refresh the page.";
     });
+
+// Show why a finished game couldn't be saved, after the win/lose message.
+function showSaveError(reason) {
+    message.textContent = message.textContent + " (Your result couldn't be saved: " + reason + ")";
+}
 
 function displayResults () {
     if(winFlag) {
@@ -183,7 +224,7 @@ loadNewGame();
 
 // After pressing new game button, reset all variables and feed in a new word
 function beginNewGame() {
-    if(startFlag == false || wordList.length == 0) {
+    if(startFlag == false || wordList.length == 0 || allowedGuesses.length == 0) {
         return;
     }
 
@@ -240,7 +281,7 @@ function beginNewGame() {
 }
 
 function beginTimer() {
-    if(startFlag == true && targetWord != null && timer == null) {
+    if(startFlag == true && targetWord != null && timer == null && allowedGuesses.length > 0) {
             timerStart = Date.now();
 
             timer = setInterval(function() {
@@ -309,7 +350,11 @@ function gameComplete() {
                 console.log(json);
                 if(json.game_updated == true) {
                     loadPlayerStats();      // score, wins and time changed
+                } else {
+                    showSaveError(json.err_msg || "server error.");
                 }
+            }) .catch(function() {
+                showSaveError("could not reach the server.");
             });
     }
 }
@@ -342,7 +387,11 @@ function gameLost() {
                 console.log(json);
                 if(json.game_updated == true) {
                     loadPlayerStats();      // score, wins and time changed
+                } else {
+                    showSaveError(json.err_msg || "server error.");
                 }
+            }) .catch(function() {
+                showSaveError("could not reach the server.");
             });
     }
 }
@@ -384,6 +433,10 @@ function checkWord() {
         message.textContent = "Still searching for target word.";
         return;
     }
+
+    if (allowedGuesses.length == 0) {
+        return;
+    }
  
     if (winFlag) {
         return;
@@ -402,7 +455,7 @@ function checkWord() {
     message.textContent = "";
 
     //Check currentWord against all of the words in the wordlist. If not alert user and return to prevent submitting a non-existent word.
-    if(!wordList.includes(currentWord.join(""))) {
+    if(!wordList.includes(currentWord.join("")) && !allowedGuesses.includes(currentWord.join(""))) {
         message.textContent = "Word is not in the list.";
 
         // Ensure that the currentWord is reset if the word doesn't exist in the word list.
@@ -508,7 +561,7 @@ function displayLetter() {
 function insertLetter(newLetter) {
     
 
-    if (currentWord.length < 5 && !winFlag && attemptNumber <= 6 && startFlag == true && targetWord != null) {
+    if (currentWord.length < 5 && !winFlag && attemptNumber <= 6 && startFlag == true && targetWord != null && allowedGuesses.length > 0) {
         currentWord.push(newLetter);
         displayLetter();
     }
