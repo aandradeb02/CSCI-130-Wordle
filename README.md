@@ -67,9 +67,14 @@ Columns:
     - GET request: No parameters
     - JSON response: err_msg
 * POST register.php
-    - 
+    - Register user to the database after validating their inputs. Hash the password before inserting into database.
+    - PUBLIC: Accessible to everyone.
+    - JSON request: username, password, confirm_password.
+    - JSON response: registration successful, registration_falied_message, registration_successful, username_err, password_err, confirm_password_err, error_msg
 * POST login.php
+    - 
 * POST logout.php
+    - 
 * GET me.php
     - Get logged-in player's lifetime statistics.
     - PRIVATE: Requires users to be logged in.
@@ -77,6 +82,11 @@ Columns:
     - JSON response: username, games_played, total_score, games_won, games_completed, total_time.
     - JSON error response: logged_in, err_msg
 * POST new_game.php
+    - Create a new game and set all in-progress games of the logged-in player to abandoned.
+    - PRIVATE: Requires users to be logged in.
+    - POST request: No data.
+    - JSON response: gameID.
+    - JSON error response: game_start, err_msg
 * POST end_game.php
     - Update games mySQL table with the stats of a completed game and calculate the score based on number of attempts
     - PRIVATE: Requires users to be logged in.
