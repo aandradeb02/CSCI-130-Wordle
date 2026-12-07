@@ -10,7 +10,22 @@
         if($_SERVER["REQUEST_METHOD"] == "POST") {
             //$rawData = file_get_contents("php://input");
             //$json = json_decode($rawData, true);
-    
+
+            // Check if any games are in-progess by the logged in user, if so set to abandoned.
+            $sql = "UPDATE games SET status = 'abandoned' WHERE userID = ? AND status = 'in_progress'";
+
+            $stmt = $conn->prepare($sql);
+
+            $stmt->bind_param("i", $userID_parameter);
+            
+            $userID_parameter = $_SESSION["userID"];
+
+            $stmt->execute();
+
+            $stmt->close();
+
+
+            //Insert new game played by current user into the database
             $sql = "INSERT INTO games 
                 (userID)
                 VALUES (?)
